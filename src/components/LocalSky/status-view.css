@@ -1,0 +1,54 @@
+.status-view {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: #f6f8f7;
+  color: #203b34;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+.status-view main {
+  width: 100%;
+  max-width: 620px;
+  margin: 0;
+  padding: 32px;
+  border: 1px solid #dce5df;
+  border-radius: 18px;
+  background: white;
+  animation: none;
+}
+.status-view-brand {
+  color: #275b47;
+  font-weight: 650;
+  text-decoration: none;
+  font-size: 18px;
+}
+.status-view h1 {
+  margin: 28px 0 16px;
+  font-size: clamp(26px, 5vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.status-view p {
+  margin: 16px 0 24px;
+  line-height: 1.8;
+  color: #60736c;
+}
+.status-view .button {
+  background: #275b47;
+  color: white;
+  border: 0;
+  text-decoration: none;
+}
+.status-view :is(a, button):focus-visible {
+  outline: 3px solid #458466;
+  outline-offset: 4px;
+}
+@media (max-width: 480px) {
+  .status-view {
+    padding: 16px;
+  }
+  .status-view main {
+    padding: 24px;
+  }
+}

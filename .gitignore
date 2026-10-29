@@ -1,0 +1,30 @@
+build
+dist / media
+node_modules
+.DS_Store
+.env
+.next
+.vercel
+.pnpm-store
+
+# Payload default media upload directory
+public/media/
+
+public/robots.txt
+public/sitemap*.xml
+
+
+# Playwright
+/.playwright-mcp/
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# MongoDB
+dump
+mongodb_dump
+
+# Local workshop prototypes
+/workshop/
