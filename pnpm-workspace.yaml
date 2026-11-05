@@ -1,6 +1,12 @@
 packages:
   - '.'
 
+# The deepmerge advisory has no patched release and its CVE was rejected after
+# upstream reproduction showed no prototype pollution across object boundaries.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-gcqx-w48m-w2h4
+
 allowBuilds:
   esbuild: true
   sharp: true
