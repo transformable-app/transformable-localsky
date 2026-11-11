@@ -1499,7 +1499,8 @@ body {
 .weather-atmosphere i {
   display: none;
 }
-.weather-atmosphere[data-state='fallback'][data-active='true'][data-condition='rain'] i {
+.weather-atmosphere[data-state='fallback'][data-active='true'][data-condition='rain'] i,
+.weather-atmosphere[data-state='fallback'][data-active='true'][data-condition='storm'] i {
   display: block;
   position: absolute;
   width: 1px;
@@ -1515,6 +1516,29 @@ body {
 .weather-atmosphere[data-state='fallback'][data-active='true'][data-condition='cloudy'] {
   background: radial-gradient(ellipse at 30% 20%, #ffffff10, transparent 60%);
   animation: sunlight 18s ease-in-out infinite alternate;
+}
+.weather-atmosphere[data-state='fallback'][data-active='true'][data-condition='partly-sunny'],
+.weather-atmosphere[data-state='fallback'][data-active='true'][data-condition='fog'] {
+  background: radial-gradient(ellipse at 30% 20%, #ffffff20, transparent 65%);
+  animation: sunlight 10s ease-in-out infinite alternate;
+}
+.weather-atmosphere[data-state='fallback'][data-active='true'][data-condition='snow'] i {
+  display: block;
+  position: absolute;
+  top: -10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e4f0ff99;
+  animation: snowfall 9s linear infinite;
+}
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    transform: translate3d(70px, 105vh, 0);
+  }
 }
 @keyframes rainfall {
   from {

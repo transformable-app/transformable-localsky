@@ -236,7 +236,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ac
         temperatureUnit: data.temperatureUnit === 'C' ? ('C' as const) : ('F' as const),
         windUnit: data.windUnit === 'km/h' ? ('km/h' as const) : ('mph' as const),
         appearance: data.appearance === 'neutral' ? ('neutral' as const) : ('weather' as const),
-        motion: data.motion === true,
+        motion: typeof data.motion === 'boolean' ? data.motion : (existing.docs[0]?.motion ?? true),
       }
       const doc = existing.docs[0]
         ? await payload.update({

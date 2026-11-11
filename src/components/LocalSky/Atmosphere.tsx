@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { SolarLighting } from '@/lib/localsky/solar'
-import type { WebGLRenderer, PlaneGeometry, ShaderMaterial } from 'three'
+import { precipitationVelocity } from '@/lib/localsky/wind'
+import type { WebGLRenderer, PlaneGeometry, ShaderMaterial, Vector2 } from 'three'
 
 const settings: Record<string, [number, number, number]> = {
   rain: [0.8, 0.72, 0],
@@ -14,17 +15,18 @@ const settings: Record<string, [number, number, number]> = {
   sunny: [0, 0, 1],
 }
 
-// Layered clouds, rain streaks, and diffuse lighting without a visible sun or rays.
+// Clouds evolve even in calm air; wind still controls their direction of travel.
 const fragmentShader = `
-      precision mediump float;
-      varying vec2 vUv;uniform float uTime;uniform float uAspect;uniform vec3 uWeather;uniform vec2 uLight;uniform vec2 uSun;uniform vec2 uCloudOffset;
+      precision highp float;
+      varying vec2 vUv;uniform float uTime;uniform float uAspect;uniform vec3 uWeather;uniform float uSnow;uniform float uFog;uniform float uStorm;uniform vec2 uLight;uniform vec2 uSun;uniform vec2 uCloudOffset;
+      uniform vec2 uRainOffset;uniform vec2 uSnowOffset;uniform vec2 uRainVelocity;uniform vec2 uSnowVelocity;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.)),f.x),f.y);}
       float clouds(vec2 p){float a=.5;float n=0.;for(int i=0;i<3;i++){n+=a*noise(p);p=p*2.03+vec2(17.7,9.2);a*=.5;}return n;}
       void main(){
        vec2 uv=vUv;vec2 p=vec2(uv.x*uAspect,uv.y);float t=uTime;
-       float bank=clouds((p-uCloudOffset)*2.5);
-       float wisps=clouds((p-uCloudOffset*.8)*4.1);
+       float bank=clouds((p-uCloudOffset)*2.5+vec2(sin(t*.08)*.12,t*.018));
+       float wisps=clouds((p-uCloudOffset*.8)*4.1+vec2(t*.025,cos(t*.06)*.14));
        float mist=smoothstep(.28,.72,bank*.75+wisps*.35);
        // Stronger silhouettes and cool highlights keep clouds legible after sunset.
        float night=1.-uLight.x;
@@ -44,20 +46,47 @@ const fragmentShader = `
        vec3 color=mix(sky,cloudColor,cloudAlpha);float alpha=1.;
        // A broad light wash follows the solar direction and slowly varies in strength.
        float wash=clamp(.55+(uv.x-.5)*(uSun.x-.5)*.5+uv.y*.25,0.,1.);
-       float drift=.92+.08*sin(t*.045);
+       float drift=.85+.15*sin(t*.35+uv.x*2.);
        float glow=wash*drift*.16*uWeather.z*uLight.x*(1.-mist*uWeather.x*.38);
        color=mix(color,vec3(1.,.86,.55),clamp(glow*3.,0.,1.));color+=vec3(1.,.78,.46)*glow;
        float rain=0.;
        for(int i=0;i<2;i++){
-        float layer=float(i);vec2 q=p*vec2(52.+layer*34.,12.+layer*7.);
-        q.x+=q.y*.17;vec2 id=floor(q);float seed=hash(vec2(id.x,layer+3.));
-        float x=fract(q.x);float fall=fract(q.y+t*(2.8+layer*1.4)+seed*30.);
-        float streak=(1.-smoothstep(.015,.055,abs(x-.5)))*smoothstep(.60,.99,fall);
-        rain+=streak*step(.73,seed)*(.28+layer*.15);
+        float layer=float(i);vec2 scale=vec2(52.+layer*34.,12.+layer*7.);
+        vec2 position=p-uRainOffset*(1.+layer*.12);
+        // Align the streak with its actual velocity, including a vertical fall in calm air.
+        vec2 down=normalize(uRainVelocity);vec2 across=vec2(-down.y,down.x);
+        vec2 q=vec2(dot(position,across),dot(position,-down))*scale;
+        vec2 id=floor(q)+vec2(layer*71.,layer*37.);vec2 cell=fract(q);
+        // Seed each cell in both dimensions, rather than repeating a drop down a whole column.
+        float seed=hash(id);float center=.15+hash(id+13.7)*.7;
+        float head=.10+hash(id+29.3)*.43;float tail=.14+hash(id+47.1)*.26;
+        float width=mix(.035,.065,hash(id+61.9));
+        float streak=(1.-smoothstep(.01,width,abs(cell.x-center)));
+        streak*=smoothstep(head,head+.035,cell.y)*(1.-smoothstep(head+tail*.5,head+tail,cell.y));
+        rain+=streak*step(.73,seed)*(.28+layer*.15)*mix(.65,1.,hash(id+83.2));
        }
        color=mix(color,mix(vec3(.31,.44,.60),vec3(.70,.88,.98),uLight.x),min(rain*uWeather.y,1.));
+       float snow=0.;
+       for(int i=0;i<3;i++){
+        float layer=float(i);float scale=18.+layer*12.;
+        vec2 q=(p-uSnowOffset*(.75+layer*.25))*scale;
+        // Small eddies flutter the flakes; sustained travel comes from integrated wind and gravity.
+        float breeze=clamp(length(uSnowVelocity)*3.,0.,1.);
+        q.x+=sin(q.y*.45+t*(.7+breeze)+layer)*(.16+breeze*.18);
+        q.y+=sin(q.x*.6+t*.5+layer)*.06;
+        vec2 id=floor(q);vec2 center=vec2(.25)+vec2(hash(id),hash(id+17.))*.5;
+        float flake=1.-smoothstep(.025,.10,length(fract(q)-center));
+        snow+=flake*step(.70,hash(id+31.))*(.55+layer*.15);
+       }
+       color=mix(color,vec3(.88,.94,1.),clamp(snow*uSnow,0.,.9));
+       float fog=clouds(vec2(p.x*1.8+t*.07,p.y*3.-t*.025));
+       color=mix(color,mix(vec3(.28,.36,.46),vec3(.68,.77,.81),uLight.x),uFog*smoothstep(.2,.8,fog)*.65);
+       // Soft, occasional in-cloud illumination, without full-screen flashes.
+       float lightning=pow(max(0.,sin(t*.7+sin(t*1.7))),24.)*cloudMask*uStorm*.16;
+       color+=vec3(.65,.74,.9)*lightning;
        vec2 stars=p*180.;float star=step(.998,hash(floor(stars)))*(1.-smoothstep(.04,.18,length(fract(stars)-.5)));
-       color+=vec3(.7,.8,1.)*star*(1.-uLight.x)*(1.-mist*uWeather.x);
+       float twinkle=.55+.45*sin(t*1.4+hash(floor(stars))*80.);
+       color+=vec3(.7,.8,1.)*star*twinkle*(1.-uLight.x)*(1.-mist*uWeather.x);
        gl_FragColor=vec4(color,alpha);
       }`
 
@@ -153,8 +182,15 @@ export default function Atmosphere({
             uniforms: {
               uTime: { value: 0 },
               uCloudOffset: { value: new THREE.Vector2() },
+              uRainOffset: { value: new THREE.Vector2() },
+              uSnowOffset: { value: new THREE.Vector2() },
+              uRainVelocity: { value: new THREE.Vector2(0, -0.24) },
+              uSnowVelocity: { value: new THREE.Vector2(0, -0.042) },
               uAspect: { value: 1 },
               uWeather: { value: weather },
+              uSnow: { value: conditionRef.current === 'snow' ? 1 : 0 },
+              uFog: { value: conditionRef.current === 'fog' ? 1 : 0 },
+              uStorm: { value: conditionRef.current === 'storm' ? 1 : 0 },
               uLight: {
                 value: new THREE.Vector2(
                   lightingRef.current?.daylight ?? 1,
@@ -185,6 +221,12 @@ export default function Atmosphere({
           host.dataset.state = 'ready'
           const velocity = new THREE.Vector2(windRef.current.x, windRef.current.y)
           const targetVelocity = new THREE.Vector2()
+          const rainVelocity = shader.uniforms.uRainVelocity.value as Vector2
+          const snowVelocity = shader.uniforms.uSnowVelocity.value as Vector2
+          const initialRain = precipitationVelocity(windRef.current, 'rain')
+          const initialSnow = precipitationVelocity(windRef.current, 'snow')
+          rainVelocity.set(initialRain.x, initialRain.y)
+          snowVelocity.set(initialSnow.x, initialSnow.y)
           let previousLighting = lightingRef.current
           let previousCondition = conditionRef.current
           const tick = (now: number) => {
@@ -206,12 +248,32 @@ export default function Atmosphere({
               targetVelocity.set(windRef.current.x, windRef.current.y)
               velocity.lerp(targetVelocity, 1 - Math.exp(-delta * 2))
               shader.uniforms.uCloudOffset.value.addScaledVector(velocity, delta)
+              // Integrate displacement rather than multiplying current wind by elapsed time:
+              // a wind change bends trajectories without teleporting the precipitation field.
+              for (const [kind, current, response, offset] of [
+                ['rain', rainVelocity, 4, shader.uniforms.uRainOffset.value],
+                ['snow', snowVelocity, 1.4, shader.uniforms.uSnowOffset.value],
+              ] as const) {
+                const target = precipitationVelocity(windRef.current, kind)
+                targetVelocity.set(target.x, target.y)
+                current.lerp(targetVelocity, 1 - Math.exp(-delta * response))
+                offset.addScaledVector(current, delta)
+              }
             }
             const light = lightingRef.current
             shader.uniforms.uLight.value.set(light?.daylight ?? 1, light?.twilight ?? 0)
             shader.uniforms.uSun.value.set(light?.sunX ?? 0.86, light?.sunY ?? 0.92)
             desired.set(...(settings[conditionRef.current] || settings.cloudy))
             weather.lerp(desired, activeRef.current ? 0.09 : 1)
+            for (const [name, condition] of [
+              ['uSnow', 'snow'],
+              ['uFog', 'fog'],
+              ['uStorm', 'storm'],
+            ]) {
+              const uniform = shader.uniforms[name]
+              const target = conditionRef.current === condition ? 1 : 0
+              uniform.value += (target - uniform.value) * (activeRef.current ? 0.09 : 1)
+            }
             shader.uniforms.uTime.value = elapsed
             webgl.render(scene, camera)
             host.dataset.state = activeRef.current ? 'animating' : 'paused'

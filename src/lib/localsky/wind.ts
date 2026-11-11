@@ -1,5 +1,19 @@
 import type { Weather } from './weather'
 
+/** Visual velocities in viewport heights per second, with gravity always pointing down. */
+export function precipitationVelocity(
+  wind: { x: number; y: number },
+  kind: 'rain' | 'snow',
+): { x: number; y: number } {
+  const x = Number.isFinite(wind.x) ? wind.x : 0
+  const y = Number.isFinite(wind.y) ? wind.y : 0
+  const scale = Math.min(1, 0.08 / (Math.hypot(x, y) || 1))
+  // Snow couples more strongly to wind; rain has a much higher terminal fall speed.
+  return kind === 'rain'
+    ? { x: x * scale * 2.4, y: -0.24 + y * scale * 0.65 }
+    : { x: x * scale * 3.8, y: -0.042 + y * scale * 0.2 }
+}
+
 const compass = [
   'N',
   'NNE',

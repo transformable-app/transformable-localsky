@@ -210,7 +210,7 @@ export default function PreferencesForm({
           </select>
         </label>
         <label className="check-row">
-          <input name="motion" type="checkbox" defaultChecked={preferences?.motion || false} />
+          <input name="motion" type="checkbox" defaultChecked={preferences?.motion ?? true} />
           Allow decorative motion (respects reduced motion)
         </label>
         <button className="button button-primary" disabled={busy}>

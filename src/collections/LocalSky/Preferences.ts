@@ -27,7 +27,7 @@ export const Preferences = owned(
     select('temperatureUnit', ['F', 'C'], 'F'),
     select('windUnit', ['mph', 'km/h'], 'mph'),
     select('appearance', ['weather', 'neutral'], 'weather'),
-    { name: 'motion', type: 'checkbox', defaultValue: false },
+    { name: 'motion', type: 'checkbox', defaultValue: true },
   ],
   true,
 )
