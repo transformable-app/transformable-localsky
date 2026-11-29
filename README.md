@@ -24,7 +24,7 @@ Camera imagery and weather measurements come from separate sources. Missing or s
 
 ## Screenshots
 
-<!-- Add new LocalSky screenshots here in two-column tables, following the rssnotify README format. -->
+![LocalSky dashboard with Philadelphia weather, a live camera view, and the Explore US place list](docs/localsky-weather-dashboard.png)
 
 ## Quick Start
 
