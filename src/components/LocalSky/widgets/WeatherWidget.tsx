@@ -196,7 +196,7 @@ export default function WeatherWidget({
           </div>
           <p className="ls-condition">{condition}</p>
         </div>
-        <WeatherIcon condition={condition} />
+        <WeatherIcon condition={condition} isDaytime={hourly?.isDaytime} />
       </div>
       {settings.layout !== 'compact' && (
         <>
@@ -239,7 +239,7 @@ export default function WeatherWidget({
             days.map((day, i) => (
               <div className="ls-forecast-day" key={i}>
                 <span>{day.label}</span>
-                <WeatherIcon condition={day.condition} />
+                <WeatherIcon condition={day.condition} isDaytime={day.isDaytime} />
                 <span className="ls-day-condition">{day.condition}</span>
                 <span>
                   <b>{temperature(day.high, settings.units)}</b> /{' '}

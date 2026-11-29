@@ -668,7 +668,16 @@ export default function Dashboard({
                         className="location-weather"
                         title={description || 'Weather unavailable'}
                       >
-                        {description && <WeatherIcon condition={description} />}
+                        {description && (
+                          <WeatherIcon
+                            condition={description}
+                            isDaytime={
+                              solarNow
+                                ? solarLighting(p.coordinates, solarNow).isDaytime
+                                : forecast?.isDaytime
+                            }
+                          />
+                        )}
                         <span className="sr-only">
                           {description ? `${description}, ` : 'Temperature '}
                         </span>
@@ -1112,7 +1121,7 @@ export default function Dashboard({
                           hour: 'numeric',
                         })}
                       </span>
-                      <WeatherIcon condition={p.shortForecast} />
+                      <WeatherIcon condition={p.shortForecast} isDaytime={p.isDaytime} />
                       <strong>{forecastTemp(p)}</strong>
                       <small>
                         {p.probabilityOfPrecipitation?.value == null
@@ -1151,7 +1160,10 @@ export default function Dashboard({
                         <details key={day.date} className="daily-period">
                           <summary>
                             <span>{label}</span>
-                            <WeatherIcon condition={first.shortForecast} />
+                            <WeatherIcon
+                              condition={first.shortForecast}
+                              isDaytime={first.isDaytime}
+                            />
                             <strong>
                               <span className="muted">
                                 {nighttime ? forecastTemp(nighttime) : '—'}

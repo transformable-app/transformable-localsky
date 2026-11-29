@@ -1,6 +1,7 @@
 import { getPosition } from 'suncalc'
 
 export type SolarLighting = {
+  isDaytime: boolean
   phase: 'day' | 'sunrise' | 'sunset' | 'night'
   daylight: number
   twilight: number
@@ -18,6 +19,8 @@ export function solarLighting(coordinates: number[], now = new Date()): SolarLig
     getPosition(new Date(now.getTime() + 60000), latitude, longitude).altitude > position.altitude
   const progress = clamp((position.altitude + 6) / 14)
   return {
+    // Apparent sunrise/sunset includes atmospheric refraction and the solar disc.
+    isDaytime: position.altitude >= -0.833,
     phase:
       position.altitude >= 8
         ? 'day'

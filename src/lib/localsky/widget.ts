@@ -54,7 +54,13 @@ export function forecastDays(periods: Period[], timeZone: string) {
   })
   const days = new Map<
     string,
-    { label: string; condition: string; high: number | null; low: number | null }
+    {
+      label: string
+      condition: string
+      isDaytime: boolean
+      high: number | null
+      low: number | null
+    }
   >()
   for (const period of periods) {
     const date = new Date(period.startTime)
@@ -63,12 +69,14 @@ export function forecastDays(periods: Period[], timeZone: string) {
     const day = days.get(key) || {
       label: new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(date),
       condition: period.shortForecast,
+      isDaytime: period.isDaytime,
       high: null,
       low: null,
     }
     if (period.isDaytime) {
       day.high = periodCelsius(period)
       day.condition = period.shortForecast
+      day.isDaytime = true
     } else day.low = periodCelsius(period)
     days.set(key, day)
   }
