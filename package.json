@@ -1,6 +1,6 @@
 {
   "name": "localsky",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "LocalSky: local cameras, US weather forecasts, and saved places powered by Payload CMS.",
   "license": "MIT",
   "source": "https://github.com/transformable-app/localsky",
