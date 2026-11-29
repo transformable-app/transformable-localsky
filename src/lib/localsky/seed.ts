@@ -1,8 +1,8 @@
 import type { Payload, PayloadRequest } from 'payload'
 import type { Camera } from '@/payload-types'
 
-// Explore US baseline captured from the reviewed local catalog on 2026-10-16.
-// Seattle updated to the SEA-TAC Airport stream on 2026-10-19.
+// Explore US videos refreshed from the local database on 2026-11-28.
+// Chicago and Honolulu use the requested replacement videos.
 // Keep these records in source so fresh installations get the same places and videos.
 const cameras: (Pick<
   Camera,
@@ -19,9 +19,9 @@ const cameras: (Pick<
   },
   {
     locationSlug: 'seattle-washington',
-    name: 'SEA-TAC Airport (SEA) LIVE 24/7',
-    videoID: 'S48Tq3RCjV8',
-    attribution: 'Beaker & Honeydew / Video courtesy of Fox News',
+    name: 'Seattle Aquarium',
+    videoID: 'NqOmHpwMUxs',
+    attribution: 'YouTube',
   },
   {
     locationSlug: 'san-diego-california',
@@ -32,19 +32,19 @@ const cameras: (Pick<
   {
     locationSlug: 'philadelphia-pennsylvania',
     name: 'Earthcam Philadelphia',
-    videoID: '9mMnqO1UuIU',
+    videoID: 'P3sGke9M59o',
     attribution: 'Earthcam Philadelphia Live on YouTube',
   },
   {
     locationSlug: 'new-york-new-york',
     name: 'Times Square North',
-    videoID: 'JQ_jwk_7OVE',
+    videoID: '5C9oM7C2Q9k',
     attribution: 'EarthCam',
   },
   {
     locationSlug: 'chicago-illinois',
     name: 'Willis Tower Skydeck',
-    videoID: 'O0UGT7AT3aw',
+    videoID: 'W9ghgZD6Ugw',
     attribution: 'EarthCam / Skydeck Chicago',
   },
   {
@@ -56,7 +56,7 @@ const cameras: (Pick<
   {
     locationSlug: 'honolulu-hawaii',
     name: 'Waikiki Beach — Marriott Resort & Spa',
-    videoID: '4CK0CsimBHs',
+    videoID: 'f_yY-0miTzo',
     attribution: 'Ozolio Live / Waikiki Beach Marriott Resort & Spa',
   },
 ]

@@ -26,7 +26,7 @@ try {
   if (
     typeof camera.location !== 'object' ||
     camera.location.slug !== 'honolulu-hawaii' ||
-    !['WIUg8wzhq1g', '4CK0CsimBHs'].includes(camera.videoID)
+    !['WIUg8wzhq1g', '4CK0CsimBHs', 'f_yY-0miTzo'].includes(camera.videoID)
   ) {
     throw new Error('The Honolulu camera no longer matches the expected record.')
   }
@@ -36,17 +36,13 @@ try {
     req,
     overrideAccess: false,
     data: {
-      name: 'Waikiki Beach — Marriott Resort & Spa',
-      videoID: '4CK0CsimBHs',
-      sourceURL: 'https://www.youtube.com/watch?v=4CK0CsimBHs',
-      attribution: 'Ozolio Live / Waikiki Beach Marriott Resort & Spa',
-      approval: 'approved',
-      availability: 'live',
-      enabled: true,
-      checkedAt: new Date().toISOString(),
-      lastSuccessfulCheck: new Date().toISOString(),
+      videoID: 'f_yY-0miTzo',
+      sourceURL: 'https://www.youtube.com/watch?v=f_yY-0miTzo',
+      availability: 'unknown',
+      checkedAt: null,
+      lastSuccessfulCheck: null,
       rightsNotes:
-        'Checked 2026-10-16: YouTube reported live, playable and embeddable. Visually confirmed live camera playback with no baked-in advertisement strip; small Ozolio logo remains. Standard YouTube ads can still play. Replaces Waikiki Aquarium feed in the same record.',
+        'Video replaced at administrator request on 2026-11-28. Playback and availability of the replacement have not been verified.',
     },
   })
   payload.logger.info(`Updated Honolulu: ${updated.name} (${updated.videoID}); ID ${updated.id}`)

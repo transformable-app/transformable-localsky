@@ -213,13 +213,13 @@ describe('LocalSky collection boundaries (isolated Mongo database)', () => {
         .sort(),
     ).toEqual([
       ['anchorage-alaska', '61pi8UjLOlo'],
-      ['chicago-illinois', 'O0UGT7AT3aw'],
-      ['honolulu-hawaii', '4CK0CsimBHs'],
+      ['chicago-illinois', 'W9ghgZD6Ugw'],
+      ['honolulu-hawaii', 'f_yY-0miTzo'],
       ['miami-florida', 'm1R-LmvVt30'],
-      ['new-york-new-york', 'JQ_jwk_7OVE'],
-      ['philadelphia-pennsylvania', '9mMnqO1UuIU'],
+      ['new-york-new-york', '5C9oM7C2Q9k'],
+      ['philadelphia-pennsylvania', 'P3sGke9M59o'],
       ['san-diego-california', 'edz0ux7JClE'],
-      ['seattle-washington', 'S48Tq3RCjV8'],
+      ['seattle-washington', 'NqOmHpwMUxs'],
     ])
     expect(cameras.docs.map((camera) => camera.id).sort()).toEqual(
       initial.docs.map((camera) => camera.id).sort(),
