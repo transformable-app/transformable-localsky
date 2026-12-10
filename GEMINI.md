@@ -10,6 +10,15 @@ Use Gemini CLI for planning before substantive implementation and for review bef
 - This project is a Payload CMS and Next.js application for LocalSky. Follow Payload access-control, hook transaction, type-generation, and import-map rules in `AGENTS.md`.
 - Do not assume commands or conventions from the 3twenty9cms starter apply here.
 
+## Cost and run limits
+
+Gemini planning and review use paid resources. Treat each run as a deliberate cost.
+Prepare focused context and complete local validation before a review.
+Combine related changes into one review request. Reuse completed findings instead of starting duplicate reviews.
+Repeat a review only after material fixes, an incomplete review, or an explicit user request.
+If Gemini reports a spending-cap limit, stop automatic retries and report the blocker.
+Do not change spending limits, models, or thinking levels without user direction.
+
 ## Setup
 
 Install the official CLI if needed:
@@ -32,20 +41,20 @@ On first use, trust this project directory at the workspace prompt and complete 
 Before substantive implementation, ask Gemini for a plan:
 
 ```sh
-gemini --approval-mode=plan --prompt 'Plan this task: <task>. Read AGENTS.md, the relevant project documentation, and the affected code. Return affected files, implementation steps, access-control and data-integrity risks, and focused validation. Do not implement changes.'
+gemini --approval-mode=plan --prompt 'Plan this task: <task>. Start with these reference files: <paths>. Read AGENTS.md, the relevant project documentation, and code directly relevant to this task. Return affected files, implementation steps, access-control and data-integrity risks, and focused validation. Do not implement changes.'
 ```
 
-Replace `<task>` with the actual requirements and constraints. Include the nearest reference files and expected behavior. Check the plan against the code and resolve material gaps before editing. Do not launch another Gemini process from inside a Gemini session; use `/plan <task>` instead.
+Replace `<task>` with the actual requirements and constraints, `<paths>` with the nearest references or state that no existing reference applies, and include expected behavior. Check the plan against the code and resolve material gaps before editing. Do not launch another Gemini process from inside a Gemini session; use `/plan <task>` instead.
 
 ## Review
 
 After implementation and focused validation, ask Gemini to review the changes:
 
 ```sh
-gemini --approval-mode=plan --prompt 'Review the current changes. Read AGENTS.md, git status --short, git diff, and git diff --cached. Inspect relevant untracked files and surrounding code. Report actionable bugs, regressions, access-control issues, data-integrity problems, and missing tests. Include severity, file, line, and reasoning. Do not edit files. State explicitly if there are no findings.'
+gemini --approval-mode=plan --prompt 'Review this task: <task>. Review only these changed files: <paths>. Validation results: <validation>. Read AGENTS.md and the supplied staged and unstaged diffs for those paths. Read listed untracked files directly. Inspect surrounding code or direct callers only to verify a concrete potential issue. Report actionable bugs, regressions, access-control issues, data-integrity problems, and missing tests caused by these changes. Include severity, file, line, and reasoning. Do not edit files. State explicitly if there are no findings, and list inspection limits.'
 ```
 
-For committed changes, provide the exact base and head revisions. Check each finding against the code, fix confirmed problems within scope, and validate after fixes. Request another focused review after material fixes. Treat Gemini output as advice, not proof that the code is correct. Report unresolved findings and validation limits at handoff.
+Replace `<task>`, `<paths>`, and `<validation>` with the task, changed files (including relevant tests and untracked files), and completed checks or checks not run. Supply sanitized diffs for the listed paths because plan mode can deny Git inspection. Exclude secrets and unrelated changes. For committed changes, provide the exact base and head revisions and limit the revision diff to the listed paths. For generated files, review the source schema or component changes and corresponding generated diff sections. Expand scope only when a concrete potential issue requires more context. Check each finding against the code, fix confirmed problems within scope, and validate after fixes. Request another focused review after material fixes. Treat Gemini output as advice, not proof that the code is correct. Report unresolved findings and validation limits at handoff.
 
 ## Execution and troubleshooting
 
