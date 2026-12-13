@@ -599,7 +599,13 @@ describe('LocalSky collection boundaries (isolated Mongo database)', () => {
         ).docs,
       ).toEqual([])
       const calls = fetchMock.mock.calls.length
-      await submitUSLocation(payload, guestReq, match.id)
+      // Expire both the 24-hour NWS points cache and the shorter forecast cache.
+      const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 25 * 60 * 60 * 1000)
+      try {
+        await submitUSLocation(payload, guestReq, match.id)
+      } finally {
+        now.mockRestore()
+      }
       expect(fetchMock.mock.calls.length).toBe(calls + 3)
       expect(
         (
