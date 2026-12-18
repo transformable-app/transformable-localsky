@@ -1145,3 +1145,7 @@ Always mention any edits made to AGENTS.md in the final response.
 - GitHub: https://github.com/payloadcms/payload
 - Examples: https://github.com/payloadcms/payload/tree/main/examples
 - Templates: https://github.com/payloadcms/payload/tree/main/templates
+
+## Planning and delegation
+
+Plan the work first. To keep costs down, delegate routine implementation tasks such as creating and editing files to Luna 6 subagents. Give each subagent a clear scope and acceptance criteria. The lead model reviews the changes and verifies the result before handoff.
